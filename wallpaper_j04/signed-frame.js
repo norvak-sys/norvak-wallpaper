@@ -10,8 +10,8 @@ const J04Envelope = (() => {
   const SKEW_MS = 500;
   const MAX_SESSIONS = 16;
   // Trust anchor: SHA-256 over the SPKI DER bytes, lowercase hex. This is the
-  // `kid` value in hex. It lives in the code, not in data/: whoever can replace
-  // data/j04-pubkey.b64 could otherwise sign frames with a foreign key.
+  // `kid` value in hex. It lives in the code, not in a key file: whoever can
+  // replace a key file could otherwise sign frames with a foreign key.
   // Rotation: change this value, raise the contract version, ship a new build.
   const TRUSTED_SPKI_SHA256 =
     'e56024156d95828839fe8714ae3d1a20fd7f24110c09202d72492c6f4b2b04c2';

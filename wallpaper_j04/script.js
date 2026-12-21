@@ -48,7 +48,6 @@ const settings = {
   "perfmode": 0,
   "autogaming": false,
   "jarvisdemo": false,
-  "live": false,
   "ttl": 5
 };
 const limit = (x,min,max) => Math.min(max,Math.max(min,x));
@@ -75,12 +74,13 @@ const rows = Object.entries(icons).map(([name,path])=>{
 });
 // No production transport. A separately built lab copy substitutes a synchronous fixture.
 const source=null;
-// Live is opt-in. Only data/j04-snapshot.json is read, at most once per second.
-// The public key is loaded explicitly from data/j04-pubkey.b64 (test key here).
+// Public build: live telemetry is disabled and not offered as a setting.
+// No snapshot URL and no key file are configured. signed-source.js stays
+// available for lab builds, but the public page never fetches data/ files.
 const storage=(()=>{try{return window.localStorage}catch{return null}})();
 const receiver=J04Source.createReceiver({
-  url:'data/j04-snapshot.json',
-  keyUrl:'data/j04-pubkey.b64',
+  url:'',
+  keyUrl:'',
   ttlSeconds:()=>settings.ttl,
   storage,
   // V1 lab display limits. V2 uses the C3B.1 target limits in signed-source.js.
@@ -88,7 +88,6 @@ const receiver=J04Source.createReceiver({
 });
 // V2 is opt-in. The active page keeps the V1 receiver and its display behaviour.
 const liveVersion=receiver.status().version;
-let liveWas=settings.live;
 const feed=new Reactor.Feed();
 const controller=new Reactor.Controller();
 let sample={},pollTimer,seenSession;
@@ -474,20 +473,6 @@ function applyUserProperties(p){
   const ttl=Number(p.ttl?.value);
   if(ttl===2||ttl===5)settings.ttl=ttl;
   for(const key of Object.keys(settings))if(typeof settings[key]==='boolean'&&typeof p[key]?.value==='boolean')settings[key]=p[key].value;
-  if(typeof p.live?.value==='boolean'&&settings.live!==liveWas){
-    liveWas=settings.live;
-    if(settings.live)receiver.loadKey();
-    else receiver.reset();
-  }
-  // A key from a property goes through the same code anchor as the file.
-  if(typeof p.livekey?.value==='string'){
-    const key=p.livekey.value.trim();
-    if(key!==settings.livekey){
-      settings.livekey=key;
-      if(key)receiver.setKeyText(key);
-      else if(settings.live)receiver.reloadKey();
-    }
-  }
   if(typeof p.accent?.value==='string'){
     const parts=p.accent.value.trim().split(/\s+/).map(Number);
     if(parts.length===3&&parts.every(Number.isFinite))settings.accent=parts.map(x=>Math.round(limit(x,0,1)*255));
