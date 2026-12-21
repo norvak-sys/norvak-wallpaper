@@ -1,0 +1,129 @@
+/* FERRUM NEXUS · W01 visual layer. Existing J04 styles stay in style.css. */
+[hidden]{display:none!important}
+:root{--nx-line:rgba(var(--rgb),.22);--nx-soft:rgba(var(--rgb),.075);--nx-bg-dim:.6;--nx-bass:0;--nx-motion:.65;--nx-bright:1}
+#nexus-bg{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#nexus-audio{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;display:none}
+body[data-preset="spectrum"]:not([data-eq="4"]) #nexus-audio{display:block}
+
+/* Angular FERRUM instrument frame */
+#nx-frame{position:absolute;inset:2.3%;z-index:1;pointer-events:none}
+#nx-frame b{position:absolute;width:2.7rem;height:2.7rem;border:0 solid rgba(var(--rgb),.46)}
+#nx-frame b:nth-child(1){left:0;top:0;border-left-width:1px;border-top-width:1px}
+#nx-frame b:nth-child(2){right:0;top:0;border-right-width:1px;border-top-width:1px}
+#nx-frame b:nth-child(3){left:0;bottom:0;border-left-width:1px;border-bottom-width:1px}
+#nx-frame b:nth-child(4){right:0;bottom:0;border-right-width:1px;border-bottom-width:1px}
+#nx-frame b:after{content:"";position:absolute;width:.35rem;height:.35rem;background:rgb(var(--rgb));opacity:.7}
+#nx-frame b:nth-child(1):after{left:-.17rem;top:-.17rem}
+#nx-frame b:nth-child(2):after{right:-.17rem;top:-.17rem}
+#nx-frame b:nth-child(3):after{left:-.17rem;bottom:-.17rem}
+#nx-frame b:nth-child(4):after{right:-.17rem;bottom:-.17rem}
+
+/* Telemetry gauges */
+.nx-gauges{display:grid;grid-template-columns:1fr 1fr;gap:.4rem .45rem;margin:0 0 1rem}
+.nx-gauge{display:flex;align-items:center;gap:.35rem;min-width:0;padding:.28rem .36rem;background:linear-gradient(135deg,rgba(var(--rgb),.09),rgba(6,14,24,.44));border:1px solid rgba(var(--rgb),.14);clip-path:polygon(0 0,calc(100% - .42rem) 0,100% .42rem,100% 100%,.42rem 100%,0 calc(100% - .42rem))}
+.nx-gauge svg{width:2rem;height:2rem;flex:none;overflow:visible}
+.nx-ring-bg{fill:none;stroke:rgba(137,186,225,.18);stroke-width:4}
+.nx-ring-val{fill:none;stroke:rgb(var(--rgb));stroke-width:4;stroke-linecap:round;transform:rotate(135deg);transform-origin:32px 32px;stroke-dasharray:0 157.08;stroke-dashoffset:0;filter:drop-shadow(0 0 3px rgba(var(--rgb),.5));transition:stroke-dasharray .35s ease}
+.nx-gauge-copy{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+.nx-gauge-copy span{font:600 .54rem "Segoe UI",sans-serif;letter-spacing:.16em;color:var(--muted)}
+.nx-gauge-copy b{font:500 .76rem Consolas,monospace;color:var(--ice);white-space:nowrap}
+.nx-gauge.nx-stale .nx-ring-val{opacity:.22}
+.nx-gauge.nx-stale .nx-gauge-copy b{opacity:.6}
+
+/* FERRUM emblem for the pulsing logo visualizer */
+#nx-emblem{position:absolute;left:50%;top:50%;z-index:1;display:none;flex-direction:column;align-items:center;gap:.6rem;pointer-events:none;color:rgb(var(--rgb));transform:translate(-50%,-50%) scale(calc(.92 + var(--nx-bass) * .2));opacity:calc(.32 + var(--nx-bass) * .65);will-change:transform,opacity}
+#nx-emblem svg{width:8.5vmin;height:auto;filter:drop-shadow(0 0 calc(.6rem + var(--nx-bass) * 2rem) rgba(var(--rgb),.75))}
+#nx-emblem span{font:600 .72rem "Segoe UI",sans-serif;letter-spacing:.42em;text-indent:.42em;color:var(--ice)}
+body[data-preset="spectrum"][data-eq="3"] #nx-emblem{display:flex}
+
+/* HUD chips */
+.nx-chip{display:inline-flex;align-items:center;white-space:nowrap;padding:.18rem .52rem;border:1px solid var(--nx-line);background:rgba(var(--rgb),.07);color:rgb(var(--rgb));font:600 .68rem "Segoe UI",sans-serif;letter-spacing:.14em;text-transform:uppercase;clip-path:polygon(0 0,calc(100% - .4rem) 0,100% .4rem,100% 100%,.4rem 100%,0 calc(100% - .4rem))}
+#nx-preset{flex:none}
+#nx-audio-state{flex:none;color:var(--muted);border-color:rgba(var(--rgb),.18)}
+
+/* JARVIS visual demo overlay (visual only, no connection) */
+#nx-jarvis{position:absolute;left:50%;bottom:10.5%;z-index:3;transform:translateX(-50%);display:flex;align-items:center;gap:.85rem;max-width:min(78vw,27rem);padding:.55rem .95rem;border:1px solid rgba(var(--nx-state-rgb,52,221,255),.36);background:linear-gradient(135deg,rgba(5,12,21,.84),rgba(8,20,33,.74));clip-path:polygon(0 0,calc(100% - .7rem) 0,100% .7rem,100% 100%,.7rem 100%,0 calc(100% - .7rem));backdrop-filter:blur(4px)}
+#nx-jarvis[hidden]{display:none}
+#nx-jarvis[data-state="offline"]{--nx-state-rgb:143,163,180}
+#nx-jarvis[data-state="standby"]{--nx-state-rgb:80,196,255}
+#nx-jarvis[data-state="listening"]{--nx-state-rgb:78,240,192}
+#nx-jarvis[data-state="thinking"]{--nx-state-rgb:181,138,255}
+#nx-jarvis[data-state="speaking"]{--nx-state-rgb:255,180,94}
+#nx-jarvis[data-state="error"]{--nx-state-rgb:255,107,90}
+.nx-jarvis-ring{position:relative;width:2.4rem;height:2.4rem;flex:none;border-radius:50%;border:1px solid rgba(var(--nx-state-rgb,52,221,255),.55);box-shadow:inset 0 0 .8rem rgba(var(--nx-state-rgb,52,221,255),.2)}
+.nx-jarvis-ring:before{content:"";position:absolute;inset:.42rem;border-radius:50%;border:2px solid rgb(var(--nx-state-rgb,52,221,255));opacity:.85}
+.nx-jarvis-ring:after{content:"";position:absolute;inset:-.22rem;border-radius:50%;border:1px solid transparent;border-top-color:rgb(var(--nx-state-rgb,52,221,255));opacity:.55;animation:nx-spin 4.5s linear infinite}
+.nx-jarvis-copy{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.nx-jarvis-tag{font:600 .54rem "Segoe UI",sans-serif;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;white-space:nowrap}
+#nx-jarvis-state{font:600 .95rem "Segoe UI",sans-serif;letter-spacing:.24em;color:rgb(var(--nx-state-rgb,52,221,255))}
+#nx-jarvis-hint{font:400 .64rem "Segoe UI",sans-serif;color:var(--muted);letter-spacing:.02em}
+@keyframes nx-spin{to{transform:rotate(360deg)}}
+
+/* Preset: COMMAND keeps the full instrument layout. */
+
+/* Preset: SPECTRUM */
+body[data-preset="spectrum"] main{background:radial-gradient(ellipse at 50% 49%,rgba(var(--rgb),.15),transparent 62%),linear-gradient(155deg,#06101c,#030711 55%,#071321)}
+body[data-preset="spectrum"] .clock,
+body[data-preset="spectrum"] #date,
+body[data-preset="spectrum"] .days{display:none}
+body[data-preset="spectrum"] aside h2,
+body[data-preset="spectrum"] #meters{display:none}
+body[data-preset="spectrum"] aside{top:auto;bottom:8.5%;right:4.5%;left:auto;transform:scale(var(--zoom));transform-origin:right bottom;width:20%;padding:.6rem .7rem;background:linear-gradient(135deg,rgba(4,10,18,.62),rgba(6,16,28,.42));border:1px solid rgba(var(--rgb),.14);clip-path:polygon(0 0,calc(100% - .6rem) 0,100% .6rem,100% 100%,.6rem 100%,0 calc(100% - .6rem));backdrop-filter:blur(3px)}
+body[data-preset="spectrum"] .nx-gauges{margin-bottom:.65rem}
+body[data-preset="spectrum"] .source{margin-top:0}
+body[data-preset="spectrum"] figure canvas{filter:brightness(.62) saturate(.86)}
+body[data-preset="spectrum"] footer nav,
+body[data-preset="spectrum"] #scheme,
+body[data-preset="spectrum"] .stripes{display:none}
+body[data-preset="spectrum"] footer .rail{opacity:.5}
+body[data-preset="spectrum"] #nx-frame b{border-color:rgba(var(--rgb),.62)}
+
+/* Preset: AMBIENT */
+body[data-preset="ambient"] main{background:radial-gradient(ellipse at 50% 44%,rgba(var(--rgb),.08),transparent 55%),linear-gradient(165deg,#050b12,#02050a 58%,#050d16)}
+body[data-preset="ambient"] #nx-frame,
+body[data-preset="ambient"] #nx-gauges,
+body[data-preset="ambient"] aside h2,
+body[data-preset="ambient"] #meters,
+body[data-preset="ambient"] .days,
+body[data-preset="ambient"] #date,
+body[data-preset="ambient"] footer nav,
+body[data-preset="ambient"] #scheme,
+body[data-preset="ambient"] .stripes{display:none}
+body[data-preset="ambient"] .clock{left:50%;top:12%;transform:translateX(-50%) scale(var(--zoom));transform-origin:top center;width:auto;text-align:center}
+body[data-preset="ambient"] .time{justify-content:center}
+body[data-preset="ambient"] time{font-size:5.1rem}
+body[data-preset="ambient"] .clock h2{justify-content:center}
+body[data-preset="ambient"] .clock h2:after{display:none}
+body[data-preset="ambient"] aside{top:auto;bottom:10.5%;right:5.5%;left:auto;transform:scale(var(--zoom));transform-origin:right bottom;width:auto;min-width:12rem}
+body[data-preset="ambient"] .source{margin-top:0}
+body[data-preset="ambient"] figure{width:calc(min(40vw,62vh) * min(1.055,var(--zoom)))}
+body[data-preset="ambient"] figure canvas{filter:brightness(.78) saturate(.82)}
+body[data-preset="ambient"] footer{gap:.9rem}
+body[data-preset="ambient"] footer .rail{opacity:.35}
+
+/* Preset: GAMING */
+body[data-preset="gaming"] main{background:linear-gradient(155deg,#07101a,#040810 55%,#06101a)}
+body[data-preset="gaming"] #nx-frame,
+body[data-preset="gaming"] #nx-emblem,
+body[data-preset="gaming"] #halo,
+body[data-preset="gaming"] .stripes{display:none}
+body[data-preset="gaming"] figure canvas{filter:brightness(.8) saturate(.75)}
+body[data-preset="gaming"] #nx-preset{opacity:.85}
+
+/* Static and low-power modes stop CSS motion too. */
+body[data-motion="off"] *{animation:none!important;transition:none!important}
+
+@media(max-aspect-ratio:6/5){
+  body[data-preset="ambient"] .clock{top:8%}
+  body[data-preset="ambient"] aside{bottom:7%;width:auto}
+  body[data-preset="spectrum"] aside{bottom:8%;width:34%}
+  #nx-frame{inset:1.8%}
+}
+@media(max-aspect-ratio:4/5){
+  #nx-audio-state{display:none}
+  #nx-jarvis{max-width:86vw}
+  .nx-gauge-copy b{font-size:.68rem}
+}
+@media(prefers-reduced-motion:reduce){
+  #nx-jarvis .nx-jarvis-ring:after{animation:none}
+}

@@ -1,0 +1,362 @@
+{
+  "title": "NORVAK Wallpaper • J04",
+  "type": "web",
+  "file": "index.html",
+  "preview": "preview.jpg",
+  "description": "Adaptiver Reaktor · lokale Entwicklungsversion ohne produktive Datenverbindung",
+  "version": 0,
+  "visibility": "private",
+  "general": {
+    "supportsaudioprocessing": true,
+    "properties": {
+      "theme": {
+        "order": 1,
+        "text": "Farbschema",
+        "value": 0,
+        "type": "combo",
+        "options": [
+          {
+            "label": "Arctic Cyan",
+            "value": 0
+          },
+          {
+            "label": "NORVAK Orange",
+            "value": 1
+          },
+          {
+            "label": "Gaming Purple",
+            "value": 2
+          },
+          {
+            "label": "Stealth Gray",
+            "value": 3
+          }
+        ]
+      },
+      "custom": {
+        "order": 2,
+        "text": "Eigene Akzentfarbe verwenden",
+        "value": false,
+        "type": "bool"
+      },
+      "accent": {
+        "order": 3,
+        "text": "Akzentfarbe",
+        "value": "0.12 0.87 1",
+        "type": "color"
+      },
+      "motion": {
+        "order": 4,
+        "text": "Animationsintensität (0 = statisch)",
+        "value": 65,
+        "type": "slider",
+        "min": 0,
+        "max": 100
+      },
+      "brightness": {
+        "order": 5,
+        "text": "Helligkeit",
+        "value": 100,
+        "type": "slider",
+        "min": 35,
+        "max": 125
+      },
+      "panel": {
+        "order": 6,
+        "text": "Systemdiagnose anzeigen",
+        "value": true,
+        "type": "bool"
+      },
+      "scale": {
+        "order": 7,
+        "text": "HUD-Skalierung",
+        "value": 100,
+        "type": "slider",
+        "min": 75,
+        "max": 115
+      },
+      "auto": {
+        "order": 8,
+        "text": "Automatische Reaktorsteuerung",
+        "value": true,
+        "type": "bool"
+      },
+      "floor": {
+        "order": 9,
+        "text": "Minimale Reaktorhelligkeit (%)",
+        "value": 50,
+        "type": "slider",
+        "min": 15,
+        "max": 100
+      },
+      "ceiling": {
+        "order": 10,
+        "text": "Maximale Reaktorhelligkeit (%)",
+        "value": 100,
+        "type": "slider",
+        "min": 15,
+        "max": 100
+      },
+      "sensitivity": {
+        "order": 11,
+        "text": "Lastempfindlichkeit (%)",
+        "value": 100,
+        "type": "slider",
+        "min": 50,
+        "max": 150
+      },
+      "transition": {
+        "order": 12,
+        "text": "Übergang (Sekunden)",
+        "value": 3,
+        "type": "slider",
+        "min": 1,
+        "max": 10
+      },
+      "warning": {
+        "order": 13,
+        "text": "Temperaturwarnung",
+        "value": true,
+        "type": "bool"
+      },
+      "cpuwarn": {
+        "order": 14,
+        "text": "CPU-Hinweis ab (°C)",
+        "value": 90,
+        "type": "slider",
+        "min": 65,
+        "max": 99
+      },
+      "gpuwarn": {
+        "order": 15,
+        "text": "GPU-Hinweis ab (°C)",
+        "value": 83,
+        "type": "slider",
+        "min": 60,
+        "max": 92
+      },
+      "tint": {
+        "order": 16,
+        "text": "Warnfarbe einblenden",
+        "value": true,
+        "type": "bool"
+      },
+      "gaming": {
+        "order": 17,
+        "text": "Automatischer Gaming-Modus",
+        "value": true,
+        "type": "bool"
+      },
+      "night": {
+        "order": 18,
+        "text": "Automatischer Nachtmodus",
+        "value": false,
+        "type": "bool"
+      },
+      "begin": {
+        "order": 19,
+        "text": "Nachtbeginn (Stunde)",
+        "value": 22,
+        "type": "slider",
+        "min": 0,
+        "max": 23
+      },
+      "end": {
+        "order": 20,
+        "text": "Nachtende (Stunde)",
+        "value": 7,
+        "type": "slider",
+        "min": 0,
+        "max": 23
+      },
+      "fpslimit": {
+        "order": 21,
+        "text": "Maximale Bilder pro Sekunde",
+        "value": 30,
+        "type": "slider",
+        "min": 5,
+        "max": 30
+      },
+      "interval": {
+        "order": 22,
+        "text": "Telemetrieintervall (ms)",
+        "value": 1000,
+        "type": "slider",
+        "min": 500,
+        "max": 2000
+      },
+      "compact": {
+        "order": 23,
+        "text": "Kompakte Diagnose",
+        "value": false,
+        "type": "bool"
+      },
+      "swap": {
+        "order": 24,
+        "text": "Uhr und Diagnose tauschen",
+        "value": false,
+        "type": "bool"
+      },
+      "inset": {
+        "order": 25,
+        "text": "Abstand zu Symbolen und Taskleiste",
+        "value": false,
+        "type": "bool"
+      },
+      "showcpu": {
+        "order": 26,
+        "text": "CPU anzeigen",
+        "value": true,
+        "type": "bool"
+      },
+      "showgpu": {
+        "order": 27,
+        "text": "GPU anzeigen",
+        "value": true,
+        "type": "bool"
+      },
+      "showram": {
+        "order": 28,
+        "text": "RAM anzeigen",
+        "value": true,
+        "type": "bool"
+      },
+      "showvram": {
+        "order": 29,
+        "text": "VRAM anzeigen",
+        "value": true,
+        "type": "bool"
+      },
+      "showairflow": {
+        "order": 30,
+        "text": "Airflow anzeigen",
+        "value": true,
+        "type": "bool"
+      },
+      "shownvme": {
+        "order": 31,
+        "text": "NVMe anzeigen",
+        "value": true,
+        "type": "bool"
+      },
+      "live": {
+        "order": 32,
+        "text": "Live-Daten (nicht freigegeben)",
+        "value": false,
+        "type": "bool"
+      },
+      "ttl": {
+        "order": 33,
+        "text": "Gültigkeit in Sekunden (5 = Vorgabe, 2 = Test)",
+        "value": "5",
+        "type": "text"
+      },
+      "preset": {
+        "order": 34,
+        "text": "Design-Preset",
+        "value": 0,
+        "type": "combo",
+        "options": [
+          {
+            "label": "COMMAND",
+            "value": 0
+          },
+          {
+            "label": "SPECTRUM",
+            "value": 1
+          },
+          {
+            "label": "AMBIENT",
+            "value": 2
+          },
+          {
+            "label": "GAMING",
+            "value": 3
+          }
+        ]
+      },
+      "audiotype": {
+        "order": 35,
+        "text": "Equalizer-Typ",
+        "value": 1,
+        "type": "combo",
+        "options": [
+          {
+            "label": "Klassisch (Balken)",
+            "value": 0
+          },
+          {
+            "label": "Radial (Kreis)",
+            "value": 1
+          },
+          {
+            "label": "Welle (horizontal)",
+            "value": 2
+          },
+          {
+            "label": "Logo-Puls",
+            "value": 3
+          },
+          {
+            "label": "Aus",
+            "value": 4
+          }
+        ]
+      },
+      "audiosens": {
+        "order": 36,
+        "text": "Audioempfindlichkeit (%)",
+        "value": 100,
+        "type": "slider",
+        "min": 50,
+        "max": 300
+      },
+      "bgdim": {
+        "order": 37,
+        "text": "Hintergrundhelligkeit (%)",
+        "value": 60,
+        "type": "slider",
+        "min": 0,
+        "max": 100
+      },
+      "showwidgets": {
+        "order": 38,
+        "text": "NORVAK Widgets anzeigen",
+        "value": true,
+        "type": "bool"
+      },
+      "perfmode": {
+        "order": 39,
+        "text": "Performance-Modus",
+        "value": 0,
+        "type": "combo",
+        "options": [
+          {
+            "label": "Automatisch",
+            "value": 0
+          },
+          {
+            "label": "ECO",
+            "value": 1
+          },
+          {
+            "label": "Statisch",
+            "value": 2
+          }
+        ]
+      },
+      "autogaming": {
+        "order": 40,
+        "text": "Gaming-Preset bei verifiziertem Gaming-Signal",
+        "value": false,
+        "type": "bool"
+      },
+      "jarvisdemo": {
+        "order": 41,
+        "text": "Statusdemo (nur visuell)",
+        "value": false,
+        "type": "bool"
+      }
+    }
+  }
+}
