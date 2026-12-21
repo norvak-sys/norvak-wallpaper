@@ -1,8 +1,16 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/norvak-sys/.github/main/profile/assets/norvak-banner.png" alt="NORVAK" width="100%">
+</p>
+
 # NORVAK Wallpaper
 
 A web wallpaper for Wallpaper Engine on Windows. The animated reactor, clock and visual presets work independently of the optional local telemetry feed.
 
 ## Preview
+
+<p align="center">
+  <img src="./wallpaper_j04/preview.jpg" alt="Cyan reactor surrounded by concentric instrument rings" width="384">
+</p>
 
 1. Open the Wallpaper Engine editor and load [the web project](wallpaper_j04/project.json) from its existing folder. Keep the scripts, styles and HTML together.
 2. Select a theme and adjust background brightness and motion.
