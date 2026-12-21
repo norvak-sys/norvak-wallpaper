@@ -11,6 +11,7 @@
 <script defer src="signed-frame.js"></script>
 <script defer src="signed-source.js"></script>
 <script defer src="live-status.js"></script>
+<script defer src="demo-source.js"></script>
 <script defer src="script.js"></script>
 </head>
 <body>
@@ -39,7 +40,7 @@
 <div id="nx-gauges" class="nx-gauges" aria-label="NORVAK Telemetrie"></div>
 <div id="meters"></div>
 <div class="source"><span>NORVAK Core</span><strong>Offline</strong></div>
-<div class="live"><span id="live-state">DEAKTIVIERT</span><small id="live-last">Zuletzt gültig: —</small><small id="live-badge" hidden>NORVAK CORE · SIGNIERTE TELEMETRIE</small></div>
+<div class="live"><span id="live-state">DEAKTIVIERT</span><small id="live-last">Zuletzt gültig: —</small><small id="live-badge" hidden>NORVAK CORE · SIGNIERTE TELEMETRIE</small><small id="demo-badge" hidden>DEMO-MODUS · SYNTHETISCHE WERTE · KEINE ECHTEN MESSDATEN · KEINE CORE-VERBINDUNG</small></div>
 </aside>
 <div id="nx-jarvis" hidden>
 <div class="nx-jarvis-ring" aria-hidden="true"></div>
@@ -54,6 +55,7 @@
 <div class="rail"></div><span id="mode">Lichtkern</span>
 <span id="nx-preset" class="nx-chip">NEXUS · COMMAND</span>
 <span id="nx-audio-state" class="nx-chip" hidden>AUDIO · AUS</span>
+<span id="demo-chip" class="nx-chip" hidden>DEMO · SYNTHETISCHE WERTE</span>
 <div class="stripes"></div>
 </footer>
 </main>

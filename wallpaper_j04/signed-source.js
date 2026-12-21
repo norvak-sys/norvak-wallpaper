@@ -1,7 +1,7 @@
 'use strict';
 // J04-C2 receiver v1.1: signed snapshot, ECDSA P-256 only. No HMAC, no fallback.
 // One fetch per second at most. The key is loaded once, explicitly, from
-// data/j04-pubkey.b64. Two separate limits: packet validity (TTL) and the
+// a configured key URL. Two separate limits: packet validity (TTL) and the
 // age of each sensor value. Values are not mapped to the display yet.
 const J04Source = (() => {
   // Browser: J04Envelope is a global from signed-frame.js. Node: require it.

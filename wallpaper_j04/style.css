@@ -109,3 +109,5 @@ body.linked strong:before{background:currentColor}
 body.uncertain .dot{color:#ffb964}
 .meter.nosource output{opacity:.55;font-style:italic}
 #live-badge{opacity:.6;font-style:italic;letter-spacing:.08em;margin-top:.15rem}
+#demo-badge{color:#ffb020;font:600 .68rem "Segoe UI",sans-serif;letter-spacing:.08em;font-style:normal;margin-top:.15rem}
+#demo-chip{flex:none;color:#ffb020;border-color:rgba(255,176,32,.6);background:rgba(255,176,32,.12)}
