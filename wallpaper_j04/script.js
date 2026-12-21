@@ -48,6 +48,7 @@ const settings = {
   "perfmode": 0,
   "autogaming": false,
   "jarvisdemo": false,
+  "demo": false,
   "ttl": 5
 };
 const limit = (x,min,max) => Math.min(max,Math.max(min,x));
@@ -86,11 +87,26 @@ const receiver=J04Source.createReceiver({
   // V1 lab display limits. V2 uses the C3B.1 target limits in signed-source.js.
   limits:{temperature:2,load:5}
 });
+// One exclusive data path: demo | live | offline. Demo wins over a lab live
+// configuration; the public build has neither live URL nor key URL.
+const modeOf=s=>s.demo?'demo':s.live?'live':'offline';
+// Standalone demo source. Local synthetic values only; it never touches the
+// receiver, the feed, a signed frame or the network.
+const demoSource=J04Demo.createSource({seed:0x4a3034});
 // V2 is opt-in. The active page keeps the V1 receiver and its display behaviour.
 const liveVersion=receiver.status().version;
 const feed=new Reactor.Feed();
 const controller=new Reactor.Controller();
-let sample={},pollTimer,seenSession;
+let sample={},pollTimer,seenSession,activeMode=null;
+// Every mode switch clears controller, caches and all previous values.
+function resetDataPath(){
+  controller.reset();
+  feed.clear();feed.next=0;
+  receiver.reset();
+  demoSource.reset();
+  seenSession=undefined;
+  sample={};
+}
 const write=(node,value)=>{if(node.textContent!==value)node.textContent=value};
 // Live values: payload units, stale values are marked, never shown as current.
 function fmtValue(v,unit){
@@ -143,7 +159,7 @@ function liveDisplay(now,mono){
   return out;
 }
 function diagnostics(){
-  if(settings.live){
+  if(modeOf(settings)==='live'){
     const cells=liveDisplay(Date.now(),performance.now());
     for(const {row,name,label,bar} of rows){
       row.hidden=!settings['show'+name.toLowerCase()];
@@ -187,8 +203,12 @@ const LIVE_MAP={online:'verbunden',wait:'warten',stale:'Daten veraltet',lost:'Co
 // status, passed in once. No second status logic and no extra timer.
 function linkPanel(state){
   const status=state||receiver.status();
+  const mode=modeOf(settings);
   let view;
-  if(!settings.live){
+  if(mode==='demo'){
+    // Standalone demo: synthetic values, never a verified or online state.
+    view=J04Demo.view();
+  }else if(mode==='offline'){
     // V1 feed: its online flag is the connection state. Without a feed the
     // signed live path stays off.
     view=source
@@ -197,18 +217,22 @@ function linkPanel(state){
   }else if(status.keyState!=='ok')view=J04Status.keyView(status.keyState)||J04Status.statusView('Daten abgelehnt');
   else view=J04Status.statusView(LIVE_MAP[status.state]||'warten');
   // Eco comes from the authenticated payload. V1 keeps its unchanged display.
-  const eco=settings.live&&liveVersion===2&&status.profile==='eco'&&
+  const eco=mode==='live'&&liveVersion===2&&status.profile==='eco'&&
     (status.state==='online'||status.state==='stale');
   const label=view.label+(eco?' · ECO':'');
-  $('body').classList.toggle('linked',status.online);
+  $('body').classList.toggle('linked',mode!=='demo'&&status.online);
+  $('body').classList.toggle('demo',mode==='demo');
   // A lab copy keeps its visible test marker. The production page names the
   // signed channel only while live is on and a trusted key is loaded; it never
   // claims that a signature proves the origin of a single hardware value.
-  $('#live-badge').hidden=!(source||(settings.live&&status.keyState==='ok'));
+  $('#live-badge').hidden=!(mode!=='demo'&&(source||(settings.live&&status.keyState==='ok')));
+  // Demo marker: footer chip always visible, panel badge with details.
+  $('#demo-chip').hidden=mode!=='demo';
+  $('#demo-badge').hidden=mode!=='demo';
   write($('strong'),label);
   write($('#mode'),label);
   write($('#live-state'),label);
-  write($('#live-last'),J04Status.lastGoodText(status.lastGood,Date.now()));
+  write($('#live-last'),mode==='demo'?J04Demo.detail():J04Status.lastGoodText(status.lastGood,Date.now()));
 }
 // One live poll at a time. A generation number invalidates a poll that a
 // settings change interrupted: it may not write and may not start a timer.
@@ -216,34 +240,46 @@ let pollGen=0;
 const POLL_MARGIN=20;
 async function poll(gen){
   if(gen!==pollGen)return;
+  const mode=modeOf(settings);
   const started=performance.now();
   let guard;
-  try{
-    if(settings.live){
-      // Await the single receiver request. The guard only ends this display
-      // wait; the receiver keeps the request and refuses a second one.
-      const pending=receiver.tick(true);
-      await Promise.race([pending,new Promise(r=>{guard=setTimeout(r,Math.max(250,settings.interval-100))})]);
-    }else feed.poll(source,performance.now(),Date.now(),settings.interval);
-  }catch{
-    // The receiver reports a failed fetch. The loop must stay alive.
-  }finally{
-    clearTimeout(guard);
+  if(mode==='demo'){
+    // Standalone demo: one local synthetic sample per tick. No receiver call,
+    // no network request, no feed and no signed frame enter this path.
+    sample=demoSource.sample(Date.now());
+  }else{
+    try{
+      if(mode==='live'){
+        // Await the single receiver request. The guard only ends this display
+        // wait; the receiver keeps the request and refuses a second one.
+        const pending=receiver.tick(true);
+        await Promise.race([pending,new Promise(r=>{guard=setTimeout(r,Math.max(250,settings.interval-100))})]);
+      }else feed.poll(source,performance.now(),Date.now(),settings.interval);
+    }catch{
+      // The receiver reports a failed fetch. The loop must stay alive.
+    }finally{
+      clearTimeout(guard);
+    }
   }
-  if(gen!==pollGen)return;
-  const state=settings.live?receiver.status():feed.snapshot(performance.now(),Date.now());
-  if(!settings.live){
-    if(seenSession!==feed.session){controller.reset();seenSession=feed.session}
+  // A late async result from the previous mode is discarded here.
+  if(gen!==pollGen||modeOf(settings)!==mode)return;
+  let state;
+  if(mode==='demo'){
+    state={online:false,data:{},delay:settings.interval};
+    if(seenSession!==null){controller.reset();seenSession=null}
+  }else{
+    state=mode==='live'?receiver.status():feed.snapshot(performance.now(),Date.now());
+    if(mode==='offline'){
+      if(seenSession!==feed.session){controller.reset();seenSession=feed.session}
+    }
+    sample=mode==='live'?{}:state.data;
   }
-  sample=settings.live?{}:state.data;
   diagnostics();
   linkPanel(state);
   adapt();
-  // A 2 s value TTL must not stretch the 1 s poll cadence. Live has no feed
-  // delay; without this branch state.delay is undefined and the UI loop would
-  // run at 0 ms. The receiver still fetches at most once per second. The 20 ms
-  // margin keeps every tick above that receiver gate after work time is removed.
-  const due=settings.live?settings.interval+POLL_MARGIN:Math.min(state.delay,settings.interval);
+  // Demo and live keep the configured poll cadence; the offline feed uses its
+  // own delay. The 20 ms margin keeps every live tick above the receiver gate.
+  const due=mode==='demo'?settings.interval:mode==='live'?settings.interval+POLL_MARGIN:Math.min(state.delay,settings.interval);
   pollTimer=setTimeout(()=>poll(gen),Math.max(0,due-(performance.now()-started)));
 }
 const days=['Mo','Di','Mi','Do','Fr','Sa','So'].map(day=>{
@@ -425,16 +461,18 @@ function sync(){
   cancelAnimationFrame(frame);
   last=0;
   if(window.Nexus)Nexus.sync(stopped());
+  const mode=modeOf(settings);
+  if(activeMode!==mode){activeMode=mode;resetDataPath();}
   if(stopped()){
     base.style.transitionDuration=rotor.style.transitionDuration='0s';
-    feed.clear();feed.next=0;controller.reset();receiver.reset();sample={};
+    feed.clear();feed.next=0;controller.reset();receiver.reset();demoSource.reset();sample={};
     diagnostics();linkPanel(receiver.status());
     return;
   }
   diagnostics();
   // Live off: no polling, no fetch, and the panel must not keep ONLINE.
-  if(!settings.live&&source===null){sample={};receiver.reset();diagnostics();linkPanel(receiver.status());}
-  if(source||settings.live)poll(pollGen);
+  if(mode==='offline'&&source===null){sample={};receiver.reset();diagnostics();linkPanel(receiver.status());}
+  if(mode==='demo'||source||mode==='live')poll(pollGen);
   else adapt();
   clock();
   if(settings.motion&&!(window.Nexus&&Nexus.isStill()))frame=requestAnimationFrame(spin);

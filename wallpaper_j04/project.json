@@ -344,6 +344,12 @@
         "text": "Statusdemo (nur visuell)",
         "value": false,
         "type": "bool"
+      },
+      "demo": {
+        "order": 42,
+        "text": "Demo-Modus (synthetische Werte, kein Core)",
+        "value": false,
+        "type": "bool"
       }
     }
   }
